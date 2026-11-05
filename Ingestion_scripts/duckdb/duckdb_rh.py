@@ -1,9 +1,8 @@
 import duckdb
-from sqlalchemy import create_engine,text
-
+from sqlalchemy import create_engine, text
 
 df = duckdb.sql("""
-select * from read_csv('./data/extract_rh_2026-07-27_erros.csv',all_varchar=True,filename=True)
+select * from read_csv('./data/staging/*.csv',all_varchar=True,filename=True)
 """).df()
 # select * from read_csv('./data/extract_rh_2026-07-13.csv',all_varchar=True,filename=True)
 
@@ -22,14 +21,18 @@ with engine.connect() as conn:
     """
     ))
 
-# 3. Pandas faz a carga
-df.to_sql(
-    schema=dataset,
-    name=table_name,
-    con=engine,
-    if_exists="replace",
-    index=False,
-)
+    # 3. Pandas faz a carga
+    df.to_sql(
+        schema=dataset,
+        name=table_name,
+        con=conn,
+        if_exists="replace",
+        index=False,
+    )
 
+    count = conn.execute(
+        text(f'SELECT COUNT(*) FROM "{dataset}"."{table_name}"')
+    ).scalar()
 
-
+    print(f"[SUCCESS] {dataset}.{table_name}")
+    print(f"[INFO] Registros inseridos: {count}")

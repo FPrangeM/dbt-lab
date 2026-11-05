@@ -3,7 +3,7 @@ from sqlalchemy import create_engine,text
 
 
 df = duckdb.sql("""
-select * from read_csv('./data/lojas.csv',all_varchar=True)
+select * from read_csv('./data/staging/*.csv',all_varchar=True)
 """).df()
 
 
