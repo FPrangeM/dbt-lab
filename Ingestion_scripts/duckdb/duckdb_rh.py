@@ -15,13 +15,12 @@ engine = create_engine(
 dataset = 'raw'
 table_name='rh'
 
-with engine.connect() as conn:
-    conn.execute(text(f"""
-        create schema if not exists {dataset}
-    """
-    ))
+with engine.begin() as conn:
 
-    # 3. Pandas faz a carga
+    conn.execute(text(f"""
+        CREATE SCHEMA IF NOT EXISTS "{dataset}"
+    """))
+
     df.to_sql(
         schema=dataset,
         name=table_name,
@@ -30,9 +29,12 @@ with engine.connect() as conn:
         index=False,
     )
 
-    count = conn.execute(
-        text(f'SELECT COUNT(*) FROM "{dataset}"."{table_name}"')
-    ).scalar()
+    count = conn.execute(text(f"""
+        SELECT COUNT(*)
+        FROM "{dataset}"."{table_name}"
+    """)).scalar()
 
     print(f"[SUCCESS] {dataset}.{table_name}")
     print(f"[INFO] Registros inseridos: {count}")
+
+engine.dispose()
